@@ -114,7 +114,7 @@
 
             <v-row>
               <v-btn class="mt-4" color="success" block @click="submitData()">
-                Save
+                Submit
               </v-btn>
             </v-row>
           </v-form>
