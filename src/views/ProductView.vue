@@ -13,18 +13,16 @@
       </v-btn>
     </v-col>
 
-    <template>
-      <v-data-table-server
-        v-model:items-per-page="itemsPerPage"
-        :headers="headers"
-        :items="serverItems"
-        :items-length="totalItems"
-        :loading="loading"
-        :search="search"
-        item-value="name"
-        @update:options="loadItems"
-      ></v-data-table-server>
-    </template>
+    <v-data-table-server
+      v-model:items-per-page="itemsPerPage"
+      :headers="headers"
+      :items="serverItems"
+      :items-length="totalItems"
+      :loading="loading"
+      :search="search"
+      item-value="name"
+      @update:options="loadItems"
+    ></v-data-table-server>
 
     <v-dialog v-model="dialog" max-width="600">
       <v-card prepend-icon="mdi-plus" title="Add Product">
@@ -155,8 +153,61 @@
 <script>
 //Import Package
 import moment from "moment";
+
+let productList = [
+  {
+    name: "Room A",
+    desc: "BTB",
+    price: 20000,
+    category: "House",
+    status: true,
+    postDate: moment().toDate(),
+    type: "RealEstate",
+    page: "Home",
+    url: [],
+  },
+  {
+    name: "Room B",
+    desc: "PP",
+    price: 32000,
+    category: "Condo",
+    status: false,
+    postDate: moment().toDate(),
+    type: "RealEstate",
+    page: "Home",
+    url: [],
+  },
+];
+
+const FakeAPI = {
+  async fetch({ page, itemsPerPage, sortBy }) {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        const start = (page - 1) * itemsPerPage;
+        const end = start + itemsPerPage;
+        const items = productList.slice();
+
+        if (sortBy.length) {
+          const sortKey = sortBy[0].key;
+          const sortOrder = sortBy[0].order;
+          items.sort((a, b) => {
+            const aValue = a[sortKey];
+            const bValue = b[sortKey];
+            return sortOrder === "desc" ? bValue - aValue : aValue - bValue;
+          });
+        }
+
+        const paginated = items.slice(start, end);
+
+        resolve({ items: paginated, total: items.length });
+      }, 500);
+    });
+  },
+};
+
 export default {
   name: "ProductView",
+
   data() {
     return {
       menuPostDate: false,
@@ -192,6 +243,29 @@ export default {
           (v && v.length <= 10) || "Description must be 10 characters or less",
       ],
       numberRules: [(v) => v > 1 || "number should be greater then 1"],
+
+      // Table Display
+      itemsPerPage: 5,
+      headers: [
+        {
+          title: "Name",
+          align: "start",
+          sortable: false,
+          key: "name",
+        },
+        { title: "Desciption", key: "desc", align: "end" },
+        { title: "Price", key: "price", align: "end" },
+        { title: "Category", key: "category", align: "end" },
+        { title: "Status", key: "status", align: "end" },
+        { title: "PostDate", key: "postDate", align: "end" },
+        { title: "Type", key: "type", align: "end" },
+        { title: "Page", key: "page", align: "end" },
+        { title: "Url", key: "url", align: "end" },
+      ],
+      search: "",
+      serverItems: [],
+      loading: true,
+      totalItems: 0,
     };
   },
 
@@ -204,6 +278,15 @@ export default {
     handleAdd() {
       let vm = this;
       vm.dialog = true;
+    },
+
+    loadItems({ page, itemsPerPage, sortBy }) {
+      this.loading = true;
+      FakeAPI.fetch({ page, itemsPerPage, sortBy }).then(({ items, total }) => {
+        this.serverItems = items;
+        this.totalItems = total;
+        this.loading = false;
+      });
     },
   },
 
