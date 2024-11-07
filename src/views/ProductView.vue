@@ -13,6 +13,19 @@
       </v-btn>
     </v-col>
 
+    <template>
+      <v-data-table-server
+        v-model:items-per-page="itemsPerPage"
+        :headers="headers"
+        :items="serverItems"
+        :items-length="totalItems"
+        :loading="loading"
+        :search="search"
+        item-value="name"
+        @update:options="loadItems"
+      ></v-data-table-server>
+    </template>
+
     <v-dialog v-model="dialog" max-width="600">
       <v-card prepend-icon="mdi-plus" title="Add Product">
         <v-card-text>
