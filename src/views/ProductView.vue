@@ -52,6 +52,7 @@
               <v-col cols="12" md="6" sm="6">
                 <v-text-field
                   label="Product Price"
+                  v-model="ProductDoc.price"
                   type="number"
                   :rules="numberRules"
                   prefix="$"
@@ -59,13 +60,14 @@
               </v-col>
 
               <v-col cols="12" md="6" sm="6">
-                <v-combobox
+                <v-autocomplete
                   label="Category"
+                  v-model="ProductDoc.category"
                   :items="CategoryOption"
                   item-title="name"
                   item-value="id"
                   clearable
-                ></v-combobox>
+                ></v-autocomplete>
               </v-col>
 
               <v-col cols="12" md="6" sm="6">
@@ -99,34 +101,31 @@
 
               <v-col cols="12" md="6" sm="6">
                 <v-radio-group v-model="ProductDoc.type" inline>
-                  <v-radio label="Real Estate" value="radio-1"></v-radio>
-                  <v-radio label="None Real Estate" value="radio-2"></v-radio>
+                  <v-radio label="Real Estate" value="Real Estate"></v-radio>
+                  <v-radio
+                    label="None Real Estate"
+                    value="None Real Estate"
+                  ></v-radio>
                 </v-radio-group>
               </v-col>
 
               <v-col cols="12" md="6" sm="6">
                 <v-checkbox
                   label="Home"
-                  v-model="ProductDoc.url"
+                  v-model="ProductDoc.page"
                   value="Home"
                 ></v-checkbox>
                 <v-checkbox
                   label="News"
-                  v-model="ProductDoc.url"
+                  v-model="ProductDoc.page"
                   value="News"
                 ></v-checkbox>
                 <v-checkbox
                   label="Category"
-                  v-model="ProductDoc.url"
+                  v-model="ProductDoc.page"
                   value="Category"
                 ></v-checkbox>
               </v-col>
-            </v-row>
-
-            <v-row>
-              <v-btn class="mt-4" color="success" block @click="submitData()">
-                Submit
-              </v-btn>
             </v-row>
           </v-form>
         </v-card-text>
@@ -153,6 +152,7 @@
 <script>
 //Import Package
 import moment from "moment";
+import { isProxy, nextTick, toRaw } from "vue";
 
 let productList = [
   {
@@ -200,6 +200,16 @@ const FakeAPI = {
         const paginated = items.slice(start, end);
 
         resolve({ items: paginated, total: items.length });
+      }, 500);
+    });
+  },
+
+  async add({ doc }) {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        productList.push(toRaw(doc));
+
+        resolve({ status: 201 });
       }, 500);
     });
   },
@@ -270,9 +280,25 @@ export default {
   },
 
   methods: {
-    submitData() {
-      let d = this;
-      alert(d.ProductDoc.name);
+    async submitData() {
+      let vm = this;
+      //alert(vm.ProductDoc.name);
+      const { valid } = await vm.$refs.form.validate();
+
+      if (valid) {
+ 
+        let tmpDoc = Object.assign({}, vm.ProductDoc);
+        FakeAPI.add({ doc: tmpDoc }).then(({ status }) => {
+          if (status == 201) {
+            vm.loadItems({
+              page: 1,
+              itemsPerPage: vm.itemsPerPage,
+              sortBy: [],
+            });
+          }
+        });
+        vm.dialog = false;
+      }
     },
 
     handleAdd() {
@@ -296,6 +322,17 @@ export default {
       vm.postDateFormated = moment(newValue).format("DD/MM/YYYY");
       vm.menuPostDate = false;
     },
+
+    dialog(val){
+      let vm = this;
+
+      if (val == true){
+        vm.$nextTick(()=>{
+          vm.$refs.form.reset();
+          vm.ProductDoc.postDate = moment().toDate();
+        });
+      }
+    }
   },
 };
 </script>
