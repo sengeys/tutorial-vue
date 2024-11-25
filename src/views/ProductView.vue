@@ -22,10 +22,27 @@
       :search="search"
       item-value="name"
       @update:options="loadItems"
-    ></v-data-table-server>
+    >
+      <template v-slot:item.url="{ item }">
+        <v-card class="my-2" elevation="2" rounded>
+          <v-img :src="item.url" height="64" cover></v-img>
+        </v-card>
+      </template>
+
+      <template v-slot:item.postData="{ item }">
+        {{ formatDate(item.postDate) }}
+      </template>
+
+      <template v-slot:item.actions="{ item }">
+        <v-icon class="me-2" size="small" @click="handleEdit(item)">
+          mdi-pencil
+        </v-icon>
+        <v-icon size="small"> mdi-delete </v-icon>
+      </template>
+    </v-data-table-server>
 
     <v-dialog v-model="dialog" max-width="600">
-      <v-card prepend-icon="mdi-plus" title="Add Product">
+      <v-card prepend-icon="mdi-plus" :title="action + ' Product'">
         <v-card-text>
           <v-form ref="form">
             <v-row>
@@ -75,6 +92,7 @@
                   v-model="ProductDoc.status"
                   label="Available"
                   hide-details
+                  color="red-darken-3"
                   inset
                 ></v-switch>
               </v-col>
@@ -101,10 +119,10 @@
 
               <v-col cols="12" md="6" sm="6">
                 <v-radio-group v-model="ProductDoc.type" inline>
-                  <v-radio label="Real Estate" value="Real Estate"></v-radio>
+                  <v-radio label="Real Estate" value="RealEstate"></v-radio>
                   <v-radio
                     label="None Real Estate"
-                    value="None Real Estate"
+                    value="NoneRealEstate"
                   ></v-radio>
                 </v-radio-group>
               </v-col>
@@ -152,30 +170,32 @@
 <script>
 //Import Package
 import moment from "moment";
-import { isProxy, nextTick, toRaw } from "vue";
+import { isProxy, toRaw } from "vue";
 
 let productList = [
   {
+    _id: "101",
     name: "Room A",
     desc: "BTB",
     price: 20000,
     category: "House",
     status: true,
-    postDate: moment().toDate(),
+    postDate: "2024-11-07",
     type: "RealEstate",
     page: "Home",
-    url: [],
+    url: "https://www.thewowstyle.com/wp-content/uploads/2015/01/images-of-nature-4.jpg",
   },
   {
+    _id: "102",
     name: "Room B",
     desc: "PP",
     price: 32000,
     category: "Condo",
     status: false,
-    postDate: moment().toDate(),
-    type: "RealEstate",
-    page: "Home",
-    url: [],
+    postDate: "2024-11-07",
+    type: "NoneRealEstate",
+    page: "News",
+    url: "https://cdn.pixabay.com/photo/2015/04/23/22/00/tree-736885__480.jpg",
   },
 ];
 
@@ -204,10 +224,22 @@ const FakeAPI = {
     });
   },
 
-  async add({ doc }) {
+  async add( doc ) {
     return new Promise((resolve) => {
       setTimeout(() => {
         productList.push(toRaw(doc));
+
+        resolve({ status: 201 });
+      }, 500);
+    });
+  },
+
+  async edit( id, doc ) {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        let index = productList.findIndex(d => d._id == id);
+
+        productList[index] = doc;
 
         resolve({ status: 201 });
       }, 500);
@@ -224,15 +256,16 @@ export default {
       dialog: false,
       postDateFormated: moment().format("DD/MM/YYYY"),
       ProductDoc: {
+        _id: "",
         name: "",
         desc: "",
         price: "",
         category: "",
         status: true,
         postDate: moment().toDate(),
-        type: "RealEstate",
-        page: "Home",
-        url: [],
+        type: "",
+        page: "",
+        url: "",
       },
 
       // Option
@@ -263,6 +296,7 @@ export default {
           sortable: false,
           key: "name",
         },
+        { title: "Url", key: "url" },
         { title: "Desciption", key: "desc", align: "end" },
         { title: "Price", key: "price", align: "end" },
         { title: "Category", key: "category", align: "end" },
@@ -270,12 +304,13 @@ export default {
         { title: "PostDate", key: "postDate", align: "end" },
         { title: "Type", key: "type", align: "end" },
         { title: "Page", key: "page", align: "end" },
-        { title: "Url", key: "url", align: "end" },
+        { title: "Action", key: "actions", sortable: false },
       ],
       search: "",
       serverItems: [],
       loading: true,
       totalItems: 0,
+      action: "",
     };
   },
 
@@ -286,24 +321,49 @@ export default {
       const { valid } = await vm.$refs.form.validate();
 
       if (valid) {
- 
         let tmpDoc = Object.assign({}, vm.ProductDoc);
-        FakeAPI.add({ doc: tmpDoc }).then(({ status }) => {
-          if (status == 201) {
-            vm.loadItems({
-              page: 1,
-              itemsPerPage: vm.itemsPerPage,
-              sortBy: [],
-            });
-          }
-        });
+
+        if (
+          tmpDoc._id === "" ||
+          tmpDoc._id === null ||
+          tmpDoc._id === undefined
+        ) {
+          FakeAPI.add({ tmpDoc }).then(({ status }) => {
+            if (status == 201) {
+              vm.loadItems({
+                page: 1,
+                itemsPerPage: vm.itemsPerPage,
+                sortBy: [],
+              });
+            }
+          });
+        } else {
+
+          FakeAPI.edit(tmpDoc._id, tmpDoc).then(({ status }) => {
+            if (status == 201) {
+              vm.loadItems({
+                page: 1,
+                itemsPerPage: vm.itemsPerPage,
+                sortBy: [],
+              });
+            }
+          });
+        }
         vm.dialog = false;
       }
     },
 
     handleAdd() {
       let vm = this;
+      vm.action = "Add";
       vm.dialog = true;
+    },
+
+    handleEdit(doc) {
+      let vm = this;
+      vm.action = "Update";
+      vm.ProductDoc = Object.assign({}, toRaw(doc));
+      this.dialog = true;
     },
 
     loadItems({ page, itemsPerPage, sortBy }) {
@@ -314,6 +374,10 @@ export default {
         this.loading = false;
       });
     },
+
+    formatDate(val) {
+      return moment(val).format("DD/MM/YYYY");
+    },
   },
 
   watch: {
@@ -323,16 +387,16 @@ export default {
       vm.menuPostDate = false;
     },
 
-    dialog(val){
+    dialog(val) {
       let vm = this;
 
-      if (val == true){
-        vm.$nextTick(()=>{
+      if (val == true && vm.action == "Add") {
+        vm.$nextTick(() => {
           vm.$refs.form.reset();
           vm.ProductDoc.postDate = moment().toDate();
         });
       }
-    }
+    },
   },
 };
 </script>
