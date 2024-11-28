@@ -1,18 +1,35 @@
 <template>
-    <nav>
-      <router-link to="/">Home</router-link> |
-      <router-link to="/about">About</router-link> |
-      <router-link to="/contact">Contact</router-link> | 
-      <router-link to="/product">Product</router-link>
-    </nav>
+  <nav>
+    <router-link
+      v-for="(list, index) in navbarlist"
+      :key="index"
+      :to="list.path"
+      >{{ list.title }}</router-link
+    >
+  </nav>
 </template>
 
 <script>
-    export default {
-        name: "NavView"
-    }
+export default {
+  // 1 - Name
+  name: "NavView",
+
+  // 2 - Data
+  data() {
+    return {
+      navbarlist: [
+        { title: " Home |", path: "/" },
+        { title: " About |", path: "/about" },
+        { title: " Contact |", path: "/contact" },
+        { title: " Product", path: "/product" },
+      ],
+    };
+  },
+
+  // 3 - Method
+
+  // 4 = Watch
+};
 </script>
 
-<style lang="scss" scoped>
-
-</style>
+<style lang="scss" scoped></style>
