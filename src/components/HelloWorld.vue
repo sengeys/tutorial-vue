@@ -1,38 +1,36 @@
 <template>
   <v-container>
-    <a href="https://www.youtube.com/"> Hello YouTube</a><br>
+    <a href="https://www.youtube.com/"> href= YouTube</a><br />
 
     <!-- use v-bind call property linkYoutube -->
-    <a v-bind:href="linkYoutube"> Hello YouTube</a><br>
+    <a v-bind:href="linkYoutube"> v-bind:href= YouTube</a><br />
 
     <!-- use : call property linkYoutube -->
-    <a :href="linkYoutube"> Hello YouTube</a><br><br>
+    <a :href="linkYoutube"> :href= YouTube</a><br /><br />
 
     <!-- call property Student (name , gender)-->
     <h2>Address</h2>
-    <h3 v-text="address"></h3><br>
+    <h3 v-text="address"></h3>
+    <br />
 
     <!-- call property Student (name , gender)-->
     <h2>Student Info</h2>
     <p>Name : {{ student.name }}</p>
     <p>Gender : {{ student.gender }}</p>
-
-
   </v-container>
 </template>
 
 <script>
-
 export default {
-  name: 'HelloWorld',
+  name: "HelloWorld",
 
   data: () => ({
     linkYoutube: "https://www.youtube.com/",
     address: "Battambang",
-    student:{
+    student: {
       name: "Dara",
-      gender: "Male"
-    }
+      gender: "Male",
+    },
   }),
-}
+};
 </script>
