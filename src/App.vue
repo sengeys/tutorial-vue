@@ -1,29 +1,23 @@
 <template>
   <div>
-    <!-- Nav Bar -->
-    <nav-bar></nav-bar>
+    <!-- nav bar -->
+    <nav-view></nav-view>
 
-    <!-- Content -->
-    <router-view/>
+    <!-- content -->
+    <router-view />
   </div>
 </template>
 
 <script>
-import NavBar from './components/navbar.vue'
+import NavView from "@/components/nav.vue";
 
 export default {
-  name: 'App',
-
+  name: "App",
   components: {
-    NavBar
+    NavView,
   },
-
-  data: () => ({
-    //
-  }),
-}
+};
 </script>
-
 
 <style>
 #app {
