@@ -6,7 +6,7 @@ npm install
 ```
 
 ```
-npm install
+vue add axios
 ```
 
 ### Compiles and hot-reloads for development
