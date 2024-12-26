@@ -3,6 +3,7 @@ import HomeView from "../views/HomeView.vue";
 import ContactView from "../views/ContactView.vue";
 import MajorView from "@/views/MajorView.vue";
 import ProductView from "../views/ProductView.vue";
+import CategoryView from "../views/CategoryView.vue";
 
 const routes = [
   {
@@ -23,6 +24,11 @@ const routes = [
     // which is lazy-loaded when the route is visited.
     component: () =>
       import(/* webpackChunkName: "about" */ "../views/AboutView.vue"),
+  },
+  {
+    path: "/category",
+    name: "category",
+    component: CategoryView,
   },
   {
     path: "/product",

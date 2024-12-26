@@ -2,13 +2,8 @@
   <div id="app">
     <h1>People of Vue</h1>
     <v-container>
-      <v-data-table
-        :headers="headers"
-        :items="candidates"
-        item-value="name"
-        :hide-default-header="true"
-        :hide-default-footer="true"
-      >
+      <v-data-table :headers="headers" :items="candidates" item-value="name" :hide-default-header="true"
+        :hide-default-footer="true">
         <template v-slot:top>
           <v-toolbar flat>
             <v-toolbar-title>Mayor Voting</v-toolbar-title>
@@ -63,7 +58,10 @@ export default {
   computed: {
     // Determine the mayor based on highest votes
     mayor() {
-      return this.candidates.reduce((a, b) => (a.votes > b.votes ? a : b)).name;
+      const sorted = [...this.candidates].sort((max, candidate) =>{candidate.votes - max.votes});
+      console.log(sorted[0].name);
+      
+      return this.candidates.reduce((max, candidate) => (candidate.votes > max.votes ? candidate : max)).name;
     },
   },
 

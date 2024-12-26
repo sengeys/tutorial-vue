@@ -22,6 +22,7 @@ export default {
         { title: " About |", path: "/about" },
         { title: " Contact |", path: "/contact" },
         { title: " Product |", path: "/product" },
+        { title: " Category |", path: "/category" },
         { title: " Major", path: "/major" },
       ],
     };

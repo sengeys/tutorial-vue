@@ -39,23 +39,32 @@ _axios.interceptors.response.use(
   }
 );
 
-Plugin.install = function(Vue, options) {
-  Vue.axios = _axios;
-  window.axios = _axios;
-  Object.defineProperties(Vue.prototype, {
-    axios: {
-      get() {
-        return _axios;
-      }
-    },
-    $axios: {
-      get() {
-        return _axios;
-      }
-    },
-  });
+// Plugin.install = function(Vue, options) {
+//   Vue.axios = _axios;
+//   window.axios = _axios;
+//   Object.defineProperties(Vue.prototype, {
+//     axios: {
+//       get() {
+//         return _axios;
+//       }
+//     },
+//     $axios: {
+//       get() {
+//         return _axios;
+//       }
+//     },
+//   });
+// };
+
+// Vue.use(Plugin)
+
+// export default Plugin;
+
+
+export default {
+  install: function (Vue) {
+    Vue.axios = _axios;
+    window.axios = _axios;
+    Vue.config.globalProperties.$axios = _axios;
+  },
 };
-
-Vue.use(Plugin)
-
-export default Plugin;
