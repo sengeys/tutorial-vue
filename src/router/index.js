@@ -3,7 +3,9 @@ import HomeView from "../views/HomeView.vue";
 import ContactView from "../views/ContactView.vue";
 import MajorView from "@/views/MajorView.vue";
 import ProductView from "../views/ProductView.vue";
+import ProductDetailView from "@/views/ProductDetailView.vue";
 import CategoryView from "../views/CategoryView.vue";
+import CustomerView from "@/views/CustomerView.vue";
 
 const routes = [
   {
@@ -37,9 +39,21 @@ const routes = [
   },
 
   {
+    path: "/productDetail/:id/:name",
+    name: "productDetail",
+    component: ProductDetailView,
+    props: true
+  },
+
+  {
     path: "/major",
     name: "major",
     component: MajorView,
+  },
+  {
+    path: "/customer",
+    name: "customer",
+    component: CustomerView,
   },
 ];
 

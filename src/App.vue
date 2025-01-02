@@ -5,6 +5,7 @@
 
     <!-- content -->
     <router-view />
+    
   </div>
 </template>
 

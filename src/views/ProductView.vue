@@ -38,9 +38,25 @@
 
         <v-btn
           icon=" mdi-delete"
+          class="me-2"
           size="small"
           color="red"
           @click="deleteItem(item)"
+        />
+
+        <v-btn
+          icon=" mdi-eye"
+          class="me-2"
+          size="small"
+          color="green"
+          :to="{name:'productDetail', params: {id:item._id, name:item.name}}"
+        />
+
+        <v-btn
+          icon=" mdi-phone"
+          size="small"
+          color="pink"
+          @click="goToProductDetail(item)"
         />
       </template>
     </v-data-table-server>
@@ -382,6 +398,12 @@ export default {
       vm.productDoc = Object.assign({}, toRaw(doc));
       vm.dialog = true;
     },
+    goToProductDetail(doc){
+      let vm = this;
+      vm.$router.push({
+        name:'productDetail', 
+        params: {id:doc._id, name:doc.name}});
+    }
   },
   watch: {
     "productDoc.postDate"(newValue) {
