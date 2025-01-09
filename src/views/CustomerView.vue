@@ -131,7 +131,7 @@ import { toRaw } from "vue";
 
 let customerList = [
   {
-    _id: 1001,
+    _id: 1736385198235,
     name: "Dara",
     email: "dara@gmail.com",
     phone: "012333444",
@@ -139,7 +139,7 @@ let customerList = [
     url: "https://pbblogassets.s3.amazonaws.com/uploads/2017/08/27130641/Photography-Cover.jpg",
   },
   {
-    _id: 1002,
+    _id: 1736385083778,
     name: "SeyHa",
     email: "seyha@gmail.com",
     phone: "012444333",
@@ -250,6 +250,7 @@ export default {
       this.dialog = true;
     },
     handleEdit(doc) {
+      console.log(toRaw(doc));
       this.customerDoc = { ...toRaw(doc) };
       this.action = "Edit";
       this.dialog = true;
