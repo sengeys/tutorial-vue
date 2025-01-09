@@ -1,6 +1,7 @@
 <template>
   <div>
     <h1>My Product Page</h1>
+    <h2> {{ userStore.user_id }}</h2>
 
     <v-col cols="12" md="12" sm="12">
       <v-btn @click="handleAdd()" rounded="xs" color="success">
@@ -181,6 +182,7 @@
 <script>
 // Import Package
 import moment from "moment";
+import { useUserStore } from "@/stores/userStore";
 import { isProxy, toRaw } from "vue";
 //Fake Data
 let productList = [
@@ -291,6 +293,7 @@ export default {
         { name: "Apartment", id: "004" },
       ],
 
+      userStore: useUserStore(),
       // Variable Data
       dialog: false,
 
@@ -397,6 +400,8 @@ export default {
       console.log(toRaw(doc));
       vm.productDoc = Object.assign({}, toRaw(doc));
       vm.dialog = true;
+
+      vm.userStore.user_id = doc.name;
     },
     goToProductDetail(doc){
       let vm = this;
